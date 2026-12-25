@@ -3,10 +3,9 @@ import LoginPage from './features/auth/pages/LoginPage'
 import RegisterPage from './features/auth/pages/RegisterPage'
 import { ProtectedRoute } from './routes/ProtectedRoute'
 import { Navbar } from './shared/components/Navbar'
+import CatalogPage from './features/catalog/pages/CatalogPage'
+import ProductDetailPage from './features/catalog/pages/ProductDetailPage'
 
-function Home() {
-  return <h1 className="p-4 text-2xl font-bold">Inicio (catálogo próximamente)</h1>
-}
 
 function AdminHome() {
   return <h1 className="p-4 text-2xl font-bold">Panel de administración</h1>
@@ -17,7 +16,8 @@ export default function App() {
     <BrowserRouter>
       <Navbar />
       <Routes>
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<CatalogPage />} />
+        <Route path="/product/:id" element={<ProductDetailPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route element={<ProtectedRoute allowedRole="admin" />}>
