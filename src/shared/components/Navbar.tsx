@@ -1,8 +1,11 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../features/auth/hooks/useAuth'
+import { useCart } from '../../features/cart/hooks/useCart'
+
 
 export function Navbar() {
   const { user, logout } = useAuth()
+  const { itemCount } = useCart()
   const navigate = useNavigate()
 
   const handleLogout = async () => {
@@ -17,6 +20,7 @@ export function Navbar() {
       </Link>
       <div className="flex items-center gap-4 text-sm">
         {user?.role === 'admin' && <Link to="/admin">Admin</Link>}
+        {user && <Link to="/cart">Carrito ({itemCount})</Link>}
         {user ? (
           <>
             <span>{user.displayName || user.email}</span>

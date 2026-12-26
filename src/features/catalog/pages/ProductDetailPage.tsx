@@ -3,6 +3,8 @@ import { Link, useParams } from 'react-router-dom'
 import type { Product } from '../../../shared/types'
 import { formatPrice } from '../../../shared/utils/format'
 import { getProductById } from '../services/productService'
+import { AddToCartButton } from '../../cart/components/AddToCartButton'
+
 
 interface State {
   id: string
@@ -48,9 +50,8 @@ export default function ProductDetailPage() {
           <p className="mb-4 text-sm">
             {product.stock > 0 ? `Stock: ${product.stock}` : 'Sin stock'}
           </p>
-          <button disabled className="w-full rounded bg-blue-600 py-2 text-white opacity-50">
-            Agregar al carrito (próximamente)
-          </button>
+          <AddToCartButton product={product} />
+          
         </div>
       </div>
     </div>

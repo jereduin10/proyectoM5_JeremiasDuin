@@ -5,6 +5,7 @@ import { ProtectedRoute } from './routes/ProtectedRoute'
 import { Navbar } from './shared/components/Navbar'
 import CatalogPage from './features/catalog/pages/CatalogPage'
 import ProductDetailPage from './features/catalog/pages/ProductDetailPage'
+import CartPage from './features/cart/pages/CartPage'
 
 
 function AdminHome() {
@@ -20,6 +21,11 @@ export default function App() {
         <Route path="/product/:id" element={<ProductDetailPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+
+        <Route element={<ProtectedRoute />}>
+        <Route path="/cart" element={<CartPage />} />
+        </Route>
+
         <Route element={<ProtectedRoute allowedRole="admin" />}>
           <Route path="/admin" element={<AdminHome />} />
         </Route>
