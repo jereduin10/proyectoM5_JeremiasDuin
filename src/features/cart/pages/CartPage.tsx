@@ -38,9 +38,12 @@ export default function CartPage() {
             <span className="text-lg">Total</span>
             <span className="text-xl font-bold">{formatPrice(total)}</span>
           </div>
-          <button disabled className="mt-4 w-full rounded bg-blue-600 py-2 text-white opacity-50">
-            Ir al checkout (próximamente)
-          </button>
+          <Link
+        to="/checkout"
+        className="mt-4 block w-full rounded bg-blue-600 py-2 text-center text-white"
+        >
+         Ir al checkout
+        </Link>
         </>
       )}
     </div>

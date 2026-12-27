@@ -21,6 +21,7 @@ export function Navbar() {
       <div className="flex items-center gap-4 text-sm">
         {user?.role === 'admin' && <Link to="/admin">Admin</Link>}
         {user && <Link to="/cart">Carrito ({itemCount})</Link>}
+        {user && <Link to="/orders">Mis órdenes</Link>}
         {user ? (
           <>
             <span>{user.displayName || user.email}</span>

@@ -6,6 +6,9 @@ import { Navbar } from './shared/components/Navbar'
 import CatalogPage from './features/catalog/pages/CatalogPage'
 import ProductDetailPage from './features/catalog/pages/ProductDetailPage'
 import CartPage from './features/cart/pages/CartPage'
+import CheckoutPage from './features/orders/pages/CheckoutPage'
+import OrderDetailPage from './features/orders/pages/OrderDetailPage'
+import OrdersPage from './features/orders/pages/OrdersPage'
 
 
 function AdminHome() {
@@ -24,6 +27,9 @@ export default function App() {
 
         <Route element={<ProtectedRoute />}>
         <Route path="/cart" element={<CartPage />} />
+        <Route path="/checkout" element={<CheckoutPage />} />
+        <Route path="/orders" element={<OrdersPage />} />
+        <Route path="/orders/:id" element={<OrderDetailPage />} />
         </Route>
 
         <Route element={<ProtectedRoute allowedRole="admin" />}>
