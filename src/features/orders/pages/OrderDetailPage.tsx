@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { useAuth } from '../../auth/hooks/useAuth'
 import { formatPrice } from '../../../shared/utils/format'
 import type { Order } from '../../../shared/types'
@@ -15,6 +15,10 @@ interface State {
 export default function OrderDetailPage() {
   const { id = '' } = useParams()
   const { user } = useAuth()
+  const location = useLocation()
+const from = (location.state as { from?: string } | null)?.from
+const backTo = from ?? '/orders'
+const backLabel = from === '/admin/orders' ? '← Órdenes' : '← Mis órdenes'
   const [state, setState] = useState<State | null>(null)
 
   useEffect(() => {
@@ -41,9 +45,9 @@ export default function OrderDetailPage() {
 
   return (
     <div className="mx-auto max-w-2xl p-4">
-      <Link to="/orders" className="text-sm text-blue-600 underline">
-        ← Mis órdenes
-      </Link>
+     <Link to={backTo} className="text-sm text-blue-600 underline">
+  {backLabel}
+</Link>
       <div className="mt-4 flex items-center justify-between">
         <h1 className="text-2xl font-bold">Detalle de la orden</h1>
         <OrderStatusBadge status={order.status} />
