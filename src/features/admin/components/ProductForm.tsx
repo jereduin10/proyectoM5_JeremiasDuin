@@ -3,6 +3,7 @@ import { FormField } from '../../../shared/components/FormField'
 import { validateRequired } from '../../../shared/utils/validators'
 import { CATEGORIES } from '../../catalog/constants'
 import type { ProductInput } from '../services/adminProductService'
+import { uploadProductImage } from '../services/uploadService'
 
 interface ProductFormProps {
   initial?: ProductInput
@@ -22,6 +23,24 @@ export function ProductForm({ initial, submitLabel, onSubmit }: ProductFormProps
   const [errors, setErrors] = useState<Errors>({})
   const [submitError, setSubmitError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [uploading, setUploading] = useState(false)
+
+const handleFile = async (file: File | undefined) => {
+  if (!file) return
+  if (file.size > 5 * 1024 * 1024) {
+    setErrors((prev) => ({ ...prev, imageUrl: 'La imagen no puede superar 5 MB' }))
+    return
+  }
+  setUploading(true)
+  try {
+    setImageUrl(await uploadProductImage(file))
+    setErrors((prev) => ({ ...prev, imageUrl: undefined }))
+  } catch {
+    setErrors((prev) => ({ ...prev, imageUrl: 'No se pudo subir la imagen' }))
+  } finally {
+    setUploading(false)
+  }
+}
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
@@ -103,6 +122,19 @@ export function ProductForm({ initial, submitLabel, onSubmit }: ProductFormProps
           ))}
         </select>
       </div>
+      <div className="mb-2">
+  <label htmlFor="file" className="mb-1 block text-sm font-medium text-gray-700">
+    Subir imagen (JPG, PNG o WebP)
+  </label>
+  <input
+    id="file"
+    type="file"
+    accept="image/jpeg,image/png,image/webp"
+    onChange={(e) => handleFile(e.target.files?.[0])}
+  />
+  {uploading && <p className="text-sm text-gray-500">Subiendo...</p>}
+  {imageUrl && <img src={imageUrl} alt="Vista previa" className="mt-2 h-24 rounded" />}
+</div>
       <FormField
         id="imageUrl"
         label="URL de la imagen"
@@ -113,7 +145,7 @@ export function ProductForm({ initial, submitLabel, onSubmit }: ProductFormProps
       {submitError && <p className="mb-4 text-sm text-red-600">{submitError}</p>}
       <button
         type="submit"
-        disabled={submitting}
+        disabled={submitting || uploading}
         className="w-full rounded bg-blue-600 py-2 text-white disabled:opacity-50"
       >
         {submitting ? 'Guardando...' : submitLabel}
