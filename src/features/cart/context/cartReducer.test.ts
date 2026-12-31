@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Product } from '../../../shared/types'
+import type { CartItem, Product } from '../../../shared/types'
 import {
   cartReducer,
   getCartTotal,
@@ -82,5 +82,60 @@ describe('cartReducer', () => {
     const items = [{ product, quantity: 2 }]
     expect(getCartTotal(items)).toBe(2000)
     expect(getItemCount(items)).toBe(2)
+  })
+
+    // Caso 1: UPDATE_QUANTITY sobre un producto que no está en el carrito
+  it('ignores UPDATE_QUANTITY for a product not in the cart', () => {
+    const s1 = cartReducer(initialCartState, { type: 'ADD_ITEM', product })
+    const s2 = cartReducer(s1, { type: 'UPDATE_QUANTITY', productId: 'nope', quantity: 2 })
+    expect(s2.items).toEqual(s1.items)
+  })
+
+  // Caso 2: REMOVE_ITEM con un ID inexistente
+  it('ignores REMOVE_ITEM for an unknown product id', () => {
+    const s1 = cartReducer(initialCartState, { type: 'ADD_ITEM', product })
+    const s2 = cartReducer(s1, { type: 'REMOVE_ITEM', productId: 'nope' })
+    expect(s2.items).toEqual(s1.items)
+  })
+
+  // Caso 4: ADD_ITEM con cantidad 0 o negativa
+  it('ignores ADD_ITEM with quantity 0 or negative', () => {
+    const s0 = cartReducer(initialCartState, { type: 'ADD_ITEM', product, quantity: 0 })
+    const sNeg = cartReducer(initialCartState, { type: 'ADD_ITEM', product, quantity: -2 })
+    expect(s0.items).toHaveLength(0)
+    expect(sNeg.items).toHaveLength(0)
+  })
+
+  // Caso 5: item que ya está en el máximo de stock
+  it('does not increase quantity when the item is already at max stock', () => {
+    const s1 = cartReducer(initialCartState, { type: 'ADD_ITEM', product, quantity: 3 })
+    const s2 = cartReducer(s1, { type: 'ADD_ITEM', product })
+    expect(s2.items[0].quantity).toBe(3)
+  })
+
+  // Caso 7: SET_CART reemplaza los items (y con lista vacía, vacía el carrito)
+  it('replaces the items with SET_CART', () => {
+    const s1 = cartReducer(initialCartState, { type: 'ADD_ITEM', product })
+    const newItems: CartItem[] = [{ product: { ...product, id: 'p2' }, quantity: 1 }]
+
+    const s2 = cartReducer(s1, { type: 'SET_CART', items: newItems })
+    expect(s2.items).toEqual(newItems)
+
+    const s3 = cartReducer(s2, { type: 'SET_CART', items: [] })
+    expect(s3.items).toEqual([])
+  })
+
+  // Caso 8: operar sobre un producto no afecta a los demás
+  it('does not affect other products when updating or removing one', () => {
+    const other: Product = { ...product, id: 'p2', name: 'Botas', price: 500 }
+    let state = cartReducer(initialCartState, { type: 'ADD_ITEM', product })
+    state = cartReducer(state, { type: 'ADD_ITEM', product: other, quantity: 2 })
+
+    state = cartReducer(state, { type: 'UPDATE_QUANTITY', productId: 'p1', quantity: 3 })
+    expect(state.items.find((i) => i.product.id === 'p2')?.quantity).toBe(2)
+
+    state = cartReducer(state, { type: 'REMOVE_ITEM', productId: 'p1' })
+    expect(state.items).toHaveLength(1)
+    expect(state.items[0].product.id).toBe('p2')
   })
 })
